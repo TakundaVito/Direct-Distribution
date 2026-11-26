@@ -1,0 +1,45 @@
+envVarGroups:
+  - name: supplynest-secrets
+    envVars:
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_DATABASE_URL
+        sync: false
+      - key: NEXT_PUBLIC_SITE_URL
+        sync: false
+      - key: PAYPAL_CLIENT_ID
+        sync: false
+      - key: PAYPAL_CLIENT_SECRET
+        sync: false
+      - key: PAYPAL_WEBHOOK_ID
+        sync: false
+      - key: EMAIL_API_KEY
+        sync: false
+services:
+  - type: web
+    name: supplynest
+    runtime: node
+    plan: starter
+    numInstances: 2
+    buildCommand: npm ci && npm run build
+    preDeployCommand: npm run db:migrate
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - fromGroup: supplynest-secrets
+      - key: NODE_VERSION
+        value: 22
+      - key: CATALOG_MODE
+        value: database
+      - key: DEMO_MODE
+        value: false
+      - key: PAYPAL_ENV
+        value: sandbox
+# TODO(dev): Add expiry (*/5), reconciliation (hourly), and email (every minute)
+# cron services with M3/M4/M5. Do not deploy jobs that pretend to process payments.
