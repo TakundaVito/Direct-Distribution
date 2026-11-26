@@ -1,6 +1,7 @@
 # Delivered source files
 
 - `.env.example`
+- `.gitattributes`
 - `.github/workflows/ci.yml`
 - `.gitignore`
 - `.nvmrc`
@@ -8,6 +9,7 @@
 - `README.md`
 - `Start-SupplyNest.cmd`
 - `docs/DECISIONS.md`
+- `docs/FILES.md`
 - `docs/PLAN.md`
 - `docs/SOURCES.md`
 - `docs/VALIDATION.md`

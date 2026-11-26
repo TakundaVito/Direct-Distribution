@@ -62,8 +62,8 @@ Push this folder as a Git repository, then use `render.yaml` as a Blueprint. Con
 
 PayPal checkout/capture/webhooks, rental payment holds and expiry/reconciliation jobs, actual email sending, admin login/MFA/dashboard, booking approval screens, product upload, wholesale submissions, analytics, CAPTCHA integration and nonce CSP are future work. Payment settings are documented placeholders, not a working checkout. Policy pages are clearly labelled drafts. Photography package prices and portfolio images are not invented.
 
-The kit originally scoped M0–M2; the user's follow-up expanded the delivery to include booking requests. Those follow-up instructions take precedence over the kit's stop point. Payment and admin milestones remain unfinished and are not represented as production-ready.
+The kit originally scoped M0â€“M2; the user's follow-up expanded the delivery to include booking requests. Those follow-up instructions take precedence over the kit's stop point. Payment and admin milestones remain unfinished and are not represented as production-ready.
 
 TODO(client): confirm tax registration/rules, shipping, rental rate duration, quantities, deposit policy, pickup/delivery, photography packages, approved policies, privacy contact and image rights. The pure pricing module requires explicit approved tax rules; it contains no assumed province tax table.
 
-See [decisions](docs/DECISIONS.md), [delivery checks](docs/VALIDATION.md), [plan](docs/PLAN.md), `src/` for application source, `drizzle/` for migrations, `tests/` for unit/live checks and `e2e/` for browser specs.
+See the [complete file list](docs/FILES.md), [decisions](docs/DECISIONS.md), [delivery checks](docs/VALIDATION.md), [plan](docs/PLAN.md), `src/` for application source, `drizzle/` for migrations, `tests/` for unit/live checks and `e2e/` for browser specs.
