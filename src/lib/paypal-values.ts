@@ -1,0 +1,5 @@
+import { z } from 'zod';
+export function centsToPayPal(cents:number){z.number().int().min(0).max(100_000_000).parse(cents);return `${Math.floor(cents/100)}.${String(cents%100).padStart(2,'0')}`;}
+export function payPalToCents(value:string){if(!/^(0|[1-9]\d{0,7})\.\d{2}$/.test(value))throw new Error('Invalid PayPal monetary amount.');const [whole,fraction]=value.split('.');const cents=Number(whole)*100+Number(fraction);return z.number().int().max(100_000_000).parse(cents);}
+export const captureSchema=z.object({id:z.string().min(1).max(100),status:z.string(),amount:z.object({value:z.string(),currency_code:z.string()}),supplementary_data:z.object({related_ids:z.object({order_id:z.string().min(1)})}).optional()});
+export function verifyCaptureAmount(capture:z.infer<typeof captureSchema>,totalCents:number,currency:string){if(capture.status!=='COMPLETED'||capture.amount.currency_code!==currency||payPalToCents(capture.amount.value)!==totalCents)throw new Error('PayPal capture amount, currency or status does not match the order.');}

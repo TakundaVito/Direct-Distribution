@@ -1,0 +1,67 @@
+# Checkout, customer accounts and administrator setup
+
+The code is implemented and tested locally. No real Supabase/PayPal account or administrator identity has been created by this task. There are no default credentials.
+
+## Review locally
+
+Start the app with `npm run dev`, then use:
+
+- `/products` → select a binder → Add to bag → `/cart` → `/checkout`.
+- `/account` for customer sign-in, sign-up and password recovery.
+- `/admin` to preview the business dashboard. Preview never exposes real customer data or saves business settings.
+
+The checkout captures recipient, street, optional unit, city, province/region, postal code, country, email and optional phone. In preview mode it validates the address and shows the product subtotal. Real shipping, tax, payment, account sessions and saved orders require the connections below. No fictional delivery rate or arrival promise is displayed.
+
+## Connect Supabase
+
+Use a dedicated development Supabase project in the intended Canadian region. In an ignored `.env.local`, configure `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, pooled `DATABASE_URL`, direct `DIRECT_DATABASE_URL`, and `NEXT_PUBLIC_SITE_URL=http://localhost:3000`. Keep secrets in Render environment groups for deployment.
+
+Run `npm run db:migrate` followed by `npm run db:seed`. The seed remains unpublished, stock starts at zero, and existing business edits are not overwritten. Set `CATALOG_MODE=database` and restart the app after setting credentials.
+
+In Supabase Auth, enable email/password authentication and email confirmation, configure your email delivery provider, and allow the callback URLs for your app. The app uses `/auth/callback`, with `/auth/callback?next=/account/password` for password recovery. Keep the project Site URL and allowed redirects aligned with the exact localhost/deployed origins. Confirm the recovery flow using a fresh email link.
+
+See [Supabase SSR guidance](https://supabase.com/docs/guides/auth/server-side/creating-a-client) and [TOTP authentication](https://supabase.com/docs/guides/auth/auth-mfa/totp).
+
+## Provision the first owner
+
+1. Create your own customer account through `/account` and confirm its email.
+2. From a trusted operator terminal in the app folder, run `npm run admin:bootstrap -- owner@example.com`, substituting the account's actual email. This uses the server-only service credential and writes the owner grant/audit record in a transaction. It refuses if any owner already exists. Never paste credentials into chat or add them to Git.
+3. Sign in and open `/admin`. Set up your authenticator and verify its six-digit code. The database role and AAL2 assurance are checked again for every admin API request.
+
+Customer sign-up never sets roles. User-editable profile/metadata fields cannot grant administrator access. Staff can operate catalogue/fulfilment/bookings; shipping/tax settings require owner access. No web endpoint provisions or promotes administrators.
+
+## Configure the shop
+
+In `/admin` → **Inventory**, review each product price in CAD cents, set available stock and publish the approved records. Stock represents availability remaining after active checkout reservations.
+
+In **Shipping & tax**, set:
+
+- Optional dispatch city; the dispatch country is Canada.
+- Minimum and maximum handling business days.
+- Each shipping service name, destination country, optional province/region codes and postal prefixes.
+- CAD-cent shipping rate, optional free-shipping threshold, and minimum/maximum transit business days.
+- Explicit approved tax rules keyed by destination, for example `CA:ON`. The code does not assume a province's registration or tax treatment. Consult the business accountant before entering real values.
+
+For Canadian addresses, use province/territory codes from the checkout selector. For other countries, region values must match the configured service/tax rule. Destination services can overlap when customers may choose between delivery speeds.
+
+The estimate combines handling plus transit weekdays. It excludes weekends; public holidays and carrier delays may extend delivery. The order's stored dates are recalculated from the verified payment confirmation using the originally agreed day range. The estimate is informational, not a live carrier quote or guarantee.
+
+Supply approved privacy, shipping, cancellation/refund and terms content before enabling checkout. Missing shipping/tax rules block payment even if checkout is enabled. Set `BOOKING_REQUESTS_ENABLED=true` only after booking privacy/policies are ready.
+
+## Connect PayPal sandbox
+
+Set `PAYPAL_ENV=sandbox`, `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET` and `PAYPAL_WEBHOOK_ID` from the sandbox business app. The client ID may be sent to PayPal's browser SDK; the secret and webhook ID remain server-only. Keep `DEMO_MODE=false`.
+
+Register an HTTPS webhook pointing to `/api/paypal/webhook` and subscribe to `PAYMENT.CAPTURE.COMPLETED`. A localhost server needs a suitable HTTPS development endpoint or a deployed test environment for actual PayPal webhook delivery. Configure `NEXT_PUBLIC_SITE_URL` to the tested origin; cross-origin mutation requests are rejected.
+
+Test with a sandbox buyer account. The server creates/captures the order and verifies internal order reference, amount and currency. Only a verified payment webhook changes pending to paid. The order status page polls for confirmation, and the admin cannot manually mark an unpaid order paid.
+
+See [PayPal Orders v2](https://developer.paypal.com/docs/api/orders/v2/) and [webhook signature verification](https://developer.paypal.com/docs/api/webhooks/v1/#verify-webhook-signature_post).
+
+Checkout creation reserves stock for 30 minutes. The Render Blueprint includes a five-minute expiry job; `npm run checkout:expire` also runs it directly. Reservations in capturing/captured/completed states are never automatically released. If a provider/network error leaves a capture uncertain, inspect the sandbox transaction and replay its verified webhook before changing inventory. Automatic reconciliation and refund/reversal event handling remain launch work.
+
+Order creation, payment confirmation and admin status changes write outbox events. Email dispatch is not implemented yet; do not rely on automatic email receipts or booking notifications. Customers can view account order history, and guest order details are accessible in the checkout browser using its session token.
+
+## Before real payments
+
+Keep this integration in sandbox until the actual provider flow, email delivery, legal content, shipping/taxes, customer Auth/MFA and Supabase REST RLS checks pass against the intended services. No live payments were executed in this task. Switching provider credentials/environment is a separate operator action after those launch tasks are complete.

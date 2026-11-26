@@ -15,9 +15,12 @@
     "test:e2e": "playwright test",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx scripts/migrate.ts",
-    "db:seed": "tsx scripts/seed.ts"
+    "db:seed": "tsx scripts/seed.ts",
+    "admin:bootstrap": "node --conditions=react-server --import tsx scripts/bootstrap-admin.ts",
+    "checkout:expire": "node --conditions=react-server --import tsx jobs/expire-checkouts.ts"
   },
   "dependencies": {
+    "@paypal/react-paypal-js": "^10.6.1",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.86.0",
     "drizzle-orm": "^0.45.4",

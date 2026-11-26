@@ -34,7 +34,7 @@ describe.skipIf(!url)('isolated PostgreSQL integration',()=>{
   const outcomes=await Promise.allSettled([1,2].map(()=>c`insert into rental_bookings(item_id,start_date,end_date,status) values(${itemId},'2090-06-01','2090-06-02','confirmed')`));expect(outcomes.filter(o=>o.status==='fulfilled')).toHaveLength(1);const failure=outcomes.find(o=>o.status==='rejected');expect(failure?.status==='rejected'&&failure.reason.code).toBe('23P01');
  });
  it('all application tables enable RLS and private tables expose no read policy',async()=>{
-  const names=['products','product_images','rental_items','photo_packages','orders','order_items','rental_bookings','photo_bookings','payments','outbox','audit_log','wholesale_applications','webhook_events','admin_users','rate_limits'];
+  const names=['products','product_images','rental_items','photo_packages','orders','order_items','rental_bookings','photo_bookings','payments','outbox','audit_log','wholesale_applications','webhook_events','admin_users','rate_limits','customer_profiles','order_access','commerce_settings'];
   const rows=await c`select relname,relrowsecurity from pg_class where relnamespace='public'::regnamespace and relname=any(${names})`;expect(rows).toHaveLength(names.length);expect(rows.every(r=>r.relrowsecurity)).toBe(true);
   const privateNames=names.filter(n=>!['products','product_images','rental_items','photo_packages'].includes(n));expect(await c`select tablename from pg_policies where schemaname='public' and tablename=any(${privateNames})`).toHaveLength(0);
  });

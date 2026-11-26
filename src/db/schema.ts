@@ -20,3 +20,20 @@ export const outbox=pgTable('outbox',{id:id(),kind:text('kind').notNull(),payloa
 export const adminUsers=pgTable('admin_users',{id:uuid('id').primaryKey(),role:text('role').notNull(),createdAt:created()},t=>[check('admin_role_valid',sql`${t.role} in ('owner','staff')`)]).enableRLS();
 export const auditLog=pgTable('audit_log',{id:id(),actorId:uuid('actor_id').notNull().references(()=>adminUsers.id),action:text('action').notNull(),entityType:text('entity_type').notNull(),entityId:uuid('entity_id').notNull(),details:jsonb('details'),createdAt:created()}).enableRLS();
 export const rateLimits=pgTable('rate_limits',{key:text('key').primaryKey(),hits:integer('hits').notNull(),resetAt:timestamp('reset_at',{withTimezone:true}).notNull()},t=>[uniqueIndex('rate_limits_key').on(t.key)]).enableRLS();
+
+// Customer identities are owned by Supabase Auth; no passwords are stored here.
+export const customerProfiles=pgTable('customer_profiles',{
+ id:uuid('id').primaryKey(),name:text('name').notNull(),phone:text('phone'),
+ address:jsonb('address'),updatedAt:timestamp('updated_at',{withTimezone:true}).notNull().defaultNow()
+}).enableRLS();
+export const commerceSettings=pgTable('commerce_settings',{
+ key:text('key').primaryKey(),value:jsonb('value').notNull(),updatedAt:timestamp('updated_at',{withTimezone:true}).notNull().defaultNow()
+}).enableRLS();
+export const orderAccess=pgTable('order_access',{
+ orderId:uuid('order_id').primaryKey().references(()=>orders.id),customerId:uuid('customer_id'),
+ tokenHash:text('token_hash').notNull(),requestHash:text('request_hash').notNull(),
+ shippingService:text('shipping_service').notNull(),shippingEstimate:jsonb('shipping_estimate').notNull(),
+ paymentStage:text('payment_stage').notNull().default('created'),
+ reservationExpiresAt:timestamp('reservation_expires_at',{withTimezone:true}),
+ trackingNumber:text('tracking_number'),trackingUrl:text('tracking_url')
+},t=>[check('payment_stage_valid',sql`${t.paymentStage} in ('created','capturing','captured','completed','expired')`)]).enableRLS();

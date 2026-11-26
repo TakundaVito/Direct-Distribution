@@ -41,5 +41,16 @@ services:
         value: false
       - key: PAYPAL_ENV
         value: sandbox
-# TODO(dev): Add expiry (*/5), reconciliation (hourly), and email (every minute)
-# cron services with M3/M4/M5. Do not deploy jobs that pretend to process payments.
+  - type: cron
+    name: supplynest-checkout-expiry
+    runtime: node
+    schedule: "*/5 * * * *"
+    buildCommand: npm ci
+    startCommand: npm run checkout:expire
+    envVars:
+      - fromGroup: supplynest-secrets
+      - key: NODE_VERSION
+        value: 22
+      - key: CATALOG_MODE
+        value: database
+# TODO(dev): Email dispatch and automated capture reconciliation are still separate launch work.

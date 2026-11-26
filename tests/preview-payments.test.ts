@@ -1,0 +1,13 @@
+import { it,expect,vi } from 'vitest';
+vi.mock('server-only',()=>({}));
+const calls=vi.hoisted(()=>({capture:vi.fn(),create:vi.fn(),verify:vi.fn(),process:vi.fn()}));
+vi.mock('../src/lib/env',()=>({env:()=>({CATALOG_MODE:'preview',NEXT_PUBLIC_SITE_URL:'http://localhost:3000'})}));
+vi.mock('../src/lib/paypal',()=>({capturePayPalOrder:calls.capture,createPayPalOrder:calls.create,verifyPayPalWebhook:calls.verify,paypalConfigured:()=>true}));
+vi.mock('../src/lib/payment-store',()=>({processVerifiedWebhook:calls.process,webhookSchema:{}}));
+import { POST as capture } from '../src/app/api/checkout/capture/route';
+import { POST as create } from '../src/app/api/checkout/create/route';
+import { POST as webhook } from '../src/app/api/paypal/webhook/route';
+const request=(path:string)=>new Request(`http://localhost:3000${path}`,{method:'POST',headers:{Origin:'http://localhost:3000','Content-Type':'application/json'},body:'{}'});
+it('blocks capture in preview before touching payment services or orders',async()=>{expect((await capture(request('/api/checkout/capture'))).status).toBe(503);expect(calls.capture).not.toHaveBeenCalled();});
+it('blocks PayPal order creation in preview',async()=>{expect((await create(request('/api/checkout/create'))).status).toBe(503);expect(calls.create).not.toHaveBeenCalled();});
+it('cannot write payment webhook events while previewing the catalog',async()=>{expect((await webhook(request('/api/paypal/webhook'))).status).toBe(503);expect(calls.verify).not.toHaveBeenCalled();expect(calls.process).not.toHaveBeenCalled();});

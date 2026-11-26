@@ -57,3 +57,6 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## User-authorized scope update
+The user now requires optional customer accounts, product checkout with delivery-address capture and shipping estimates, and admin accounts. Keep Supabase Auth and PayPal sandbox. Guest checkout remains supported. Canada is the confirmed dispatch country; specific city, shipping destinations, rates and times remain owner configuration.

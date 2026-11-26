@@ -1,69 +1,53 @@
 # Direct Distribution SupplyNest
 
-Branded Next.js app for the existing store, with seven event rentals, eight products and rental / photography booking requests. Uses the logo supplied by the client. See [source attribution](docs/SOURCES.md).
+A Next.js / TypeScript app for the Canadian business: product shopping, delivery checkout, rental and photography requests, customer accounts and a secure administrator desk. Uses Supabase Postgres/Auth/Storage and PayPal Orders v2; deployment target is Render, Node 22.
 
 ## Run locally
 
-Use Node 22 (the deployment target). The local build was also checked on Node 26, which is installed on the author's host.
+Use Node 22. From this folder run `npm ci` and `npm run dev`, then open http://localhost:3000. On Windows, `Start-SupplyNest.cmd` starts the same preview. The current development preview is intentionally usable without credentials.
 
-```powershell
-npm ci
-Copy-Item .env.example .env.local
-npm run dev
-```
+- `/products`: product catalogue and Add to bag.
+- `/cart`: quantities, remove items and continue to checkout.
+- `/checkout`: contact/delivery address, available shipping service, estimated arrival range, tax/total review and configured PayPal sandbox buttons.
+- `/account`: Supabase customer registration, confirmation, sign-in, password recovery, saved delivery details and private order history.
+- `/admin`: owner/staff dashboard for orders/delivery locations/tracking, rental and photography approvals, inventory, shipping/tax rules, customer profile list and audit history.
+- `/rentals`, `/photography`, `/bookings`: existing date checks and optional-detail booking request flows.
 
-Open http://localhost:3000. Preview mode works without Supabase. It uses the dated existing-store catalog and does not save submissions, reserve inventory, send email or take payment.
+Without Supabase/PayPal credentials, checkout reviews a draft address/subtotal but takes no payment or order. Accounts and business settings require actual connections. The admin preview contains no real customer data and cannot save. No shared demo login or default administrator password is provided.
 
-## Connect Supabase and accept requests
+## Connect the business services
 
-1. Create a Supabase project in Canada (Montreal). Put credentials in `.env.local` locally and a Render environment group in production; never commit them or send them in chat.
-2. Fill `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL` (transaction pooler), and `DIRECT_DATABASE_URL` (migrations). Set `NEXT_PUBLIC_SITE_URL` to the exact deployed origin; form POSTs enforce Origin.
-3. Review and run `npm run db:migrate`, then `npm run db:seed`. Migrations expect Supabase's `auth`, `storage`, `anon` and `authenticated` roles/schemas, not a bare Postgres installation. Seeds intentionally remain unpublished, and do not overwrite approved edits.
-4. Review catalog, imagery rights, inventory, rental rate units, buffer days and deposits. Publish approved records in Supabase. V1 assumes **one physical unit per rental row**; review multi-chair/table quantities before using it for real inventory.
-5. Set `CATALOG_MODE=database`. Confirm the health endpoint returns 200. Configure the final privacy policy, retention/contact process and business details, then set `BOOKING_REQUESTS_ENABLED=true` to open submissions.
-6. Run live RLS tests **only against a disposable test project** with `RLS_TESTS=true` and the test credentials. The test suite inserts and removes clearly identified fixtures.
+Follow [Checkout and account setup](docs/COMMERCE_SETUP.md) for the exact Supabase configuration, first-owner provisioning, authenticator verification, shipping/tax setup and PayPal sandbox steps. Configure ignored `.env.local` locally and Render environment groups in deployment; `.env.example` lists the keys.
 
-Requests are pending enquiries, not reservations. Existing confirmed bookings and unexpired holds are checked server-side. Pending requests do not block inventory. A Postgres exclusion constraint prevents overlapping held/confirmed bookings, including their turnaround buffers. Any future approval action must map an exclusion violation to 409 and write its audit record in the same transaction.
+The user confirmed Canada as the dispatch country. Dispatch city, delivery destinations, rates, handling/transit days, tax registration, current stock and final policies still require business configuration. Unknown values never become invented shipping promises or tax rates. `CATALOG_MODE=database` fails on database errors instead of substituting preview data.
 
-Requests and an outbox event are written in one transaction. Retry keys use a transaction lock and payload fingerprint: retries return the existing reference; changing a submitted payload under the same key yields 409. The outbox does not yet send email. No public route reads customer booking records.
+Run `npm run db:migrate` and `npm run db:seed` against the intended development project. Seeds are unpublished with zero stock. Confirm and publish stock/prices in admin before enabling checkout. Create/confirm your own account, then run `npm run admin:bootstrap -- your-email@example.com` in a trusted operator terminal to provision the initial owner. This refuses a second bootstrap once an owner exists. Web administrator access always requires the database role and TOTP AAL2 assurance.
 
-Shared database rate limiting works across Render instances. The preview uses an in-memory limiter. Production uses Render's client IP header (or a conservative shared bucket if it is absent); review proxy-header behaviour before changing hosts. IPs are hashed before storing in the limiter table. Periodic expiry of rate-limit rows should be added before launch.
+## Payment and delivery behaviour
+
+The browser submits product IDs/quantities and the delivery address, never prices. The server re-prices from locked rows, checks a quote revision, reserves stock atomically, and writes order/items/access/outbox together. Abandoned checkouts expire after 30 minutes; the Render Blueprint includes a five-minute release job. In-flight payment reservations stay reserved until reviewed/confirmed.
+
+PayPal create/capture uses stable provider retry IDs and verifies local identity, exact CAD amount and completed capture status. Only a verified, idempotent PayPal capture webhook marks an order paid and writes its paid outbox event. The browser redirect cannot confirm payment. Guest order access requires a 256-bit token held in that checkout browser's session storage; signed-in customers use verified account ownership. Entering the same email never grants access to another guest's order.
+
+Shipping estimates combine configured handling/transit business days, skip weekends, and disclose holiday/carrier uncertainty. Customer addresses remain in form memory until submitted to the server, and are saved to the profile only when requested. New orders store the recipient, street, optional unit, city, region, postal code, country, email and optional phone for fulfilment.
+
+Rental requests are enquiries, not inventory reservations. Admin confirmation uses a Postgres exclusion constraint to prevent overlap, including buffer days. Every saved admin change writes an audit entry. All application tables have RLS enabled; private data has no anonymous/user-session browser policies. Server endpoints enforce ownership or role checks.
 
 ## Checks
 
-```powershell
-npm run typecheck
-npm run lint
-npm test
-npm run build
-npm audit --audit-level=high
-```
+- `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.
+- `npm run db:generate`, `npm run db:migrate`, `npm run db:seed`.
+- `npm run test:e2e` supplies desktop/mobile Playwright smoke specs; install Chromium on that test host to run them.
+- `npm run checkout:expire` releases abandoned checkout stock.
 
-`npm run test:e2e` includes desktop and mobile Playwright smoke specs. Install Playwright Chromium on a development/CI host before running them. The browser walkthrough was verified through the app's browser automation; the Playwright runner is a separate check.
+For SQL integration tests, explicitly set `POSTGRES_TEST_URL` to a disposable database ending in `_test`, with migrations and minimal Supabase auth/storage fixture schemas applied. Never target a business database: these tests insert/delete fixtures and temporarily add a failure constraint to verify transaction rollback. Supabase-specific REST tests additionally require `RLS_TESTS=true` and real disposable-project credentials; skips are not passes.
 
-The opt-in local SQL integration suite uses `POSTGRES_TEST_URL` against a disposable database whose name ends in `_test`. It requires the migrations and minimal Supabase `auth`/`storage` schema fixtures. It temporarily changes an outbox constraint to verify rollback, so never target a real business database. The suite was run against isolated local PostgreSQL 18.
+The isolated local PostgreSQL 18 suite and Node 22 tests passed. See [validation](docs/VALIDATION.md) for the latest counts and browser checks. Actual Supabase Auth/email/MFA/REST, PayPal sandbox network transactions/webhook delivery and Render deployment still require the intended service accounts.
 
-`npm run db:generate` generates schema changes. Security SQL, the generated range and exclusion constraint are a reviewed custom migration. Never use `drizzle-kit push` against production; inspect generated diffs for those custom constructs.
+## Remaining launch work
 
-## Deploy on Render
+TODO(client): configure service credentials, initial owner, shipping/tax rules, approved stock/prices, policy wording, privacy/retention contact, photography packages, pickup/delivery arrangements and imagery rights.
 
-Push this folder as a Git repository, then use `render.yaml` as a Blueprint. Configure the secret environment group, deployed origin and approved catalog. The Blueprint uses Node 22, two web instances, a pre-deploy migration and a database health check. Deployment has **not** been performed in this task. Database mode must not silently fall back to sample data.
+TODO(dev): email outbox dispatch, automatic uncertain-payment reconciliation, live refund/reversal event handling, expanded end-to-end/provider integration checks, Lighthouse budgets and the final launch runbook. These are not presented as completed production features. Keep PayPal in sandbox while they remain outstanding.
 
-## Included
-
-- Responsive home, searchable/filterable rentals and products, detail pages, photography and booking request pages.
-- Optional booking extras: phone, notes, photography package/time/location and unchecked marketing consent.
-- Zod input validation, honeypot, bounded request body, same-origin POST checks, idempotency and shared rate limiter.
-- Drizzle schema for catalog, orders, bookings, payments, webhook inbox, email outbox, audit log and admins; RLS on every table.
-- Server-only Supabase / database clients, environment validation, security headers, CI, migrations and unpublished seeds.
-- Page metadata, canonical/Open Graph fields, structured data, database sitemap, preview no-index robots and legacy redirects.
-
-## Not enabled / not implemented
-
-PayPal checkout/capture/webhooks, rental payment holds and expiry/reconciliation jobs, actual email sending, admin login/MFA/dashboard, booking approval screens, product upload, wholesale submissions, analytics, CAPTCHA integration and nonce CSP are future work. Payment settings are documented placeholders, not a working checkout. Policy pages are clearly labelled drafts. Photography package prices and portfolio images are not invented.
-
-The kit originally scoped M0â€“M2; the user's follow-up expanded the delivery to include booking requests. Those follow-up instructions take precedence over the kit's stop point. Payment and admin milestones remain unfinished and are not represented as production-ready.
-
-TODO(client): confirm tax registration/rules, shipping, rental rate duration, quantities, deposit policy, pickup/delivery, photography packages, approved policies, privacy contact and image rights. The pure pricing module requires explicit approved tax rules; it contains no assumed province tax table.
-
-See the [complete file list](docs/FILES.md), [decisions](docs/DECISIONS.md), [delivery checks](docs/VALIDATION.md), [plan](docs/PLAN.md), `src/` for application source, `drizzle/` for migrations, `tests/` for unit/live checks and `e2e/` for browser specs.
+See [decisions](docs/DECISIONS.md), [source attribution](docs/SOURCES.md), [full file list](docs/FILES.md), and the [setup guide](docs/COMMERCE_SETUP.md). Source is in `src/`, migrations in `drizzle/`, tests in `tests/`, and background scripts in `jobs/`. `render.yaml` defines deployment; no deployment has been performed.

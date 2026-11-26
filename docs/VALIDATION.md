@@ -17,3 +17,15 @@ Final checks: 45 tests passed with the isolated PostgreSQL suite enabled; 14 Sup
 The optional HTTP smoke run with submissions enabled was blocked by automatic approval review with no detail beyond “blocked by policy.” Production preview HTTP checks and isolated database integration checks completed separately. No live submissions were enabled.
 
 An optional local HTTP smoke run with booking submissions enabled was blocked by automatic approval review (no reason beyond policy supplied). The safer production preview smoke check passed instead; request persistence was verified directly in the isolated PostgreSQL integration suite. All temporary application and database servers were stopped after verification.
+
+
+## Checkout/accounts expansion — 26 November 2026
+
+- New schema/security migrations ran successfully against isolated PostgreSQL 18.
+- Node 22: 82 tests passed; 17 Supabase-specific checks skipped for missing service configuration. Added database coverage for address/order/outbox writes, concurrency/no overselling, idempotent retries, stale quotes, guest and account ownership, saved-address opt-in, expired stock restoration, in-flight capture protection, duplicate paid webhooks and amount-mismatch rollback.
+- Authorization tests reject anonymous users, ordinary customer accounts and admin sessions without AAL2. Accepted administrator sessions require both the stored role and current AAL2 level. Provider mocks reject signature verification failure and incorrect capture amounts.
+- Browser walkthrough: selected a binder, added it to the bag, reviewed quantities/subtotal, opened checkout, entered a fictitious Canadian address with optional fields blank, and saw the address review plus explicit unconfigured-shipping/PayPal notices. No actual account or payment was created. Browser console reported no errors. Admin shipping controls correctly exposed destination/service/rate/handling/transit fields and disabled preview saves.
+- Request-nonce CSP is enforced; Next runtime and local UI controls were tested. Actual PayPal frames/network hosts still require a connected sandbox transaction to verify the policy against the real provider.
+- Remaining external checks: real Supabase Auth/email/reset/MFA, live Supabase REST RLS, PayPal sandbox buyer/create/capture/webhook delivery, email dispatch, hosting and performance budgets. No real secrets or hard-coded admin credentials were added.
+
+Final optimized Node 22 build passed with all new routes. ESLint and strict type checks passed. The production preview HTTP smoke check verified shopping/account/admin routes with matching CSP nonces, and the unauthenticated admin API returned 401. The user-facing localhost:3000 preview remains running. Only the isolated SQL test server and temporary production smoke server were stopped.

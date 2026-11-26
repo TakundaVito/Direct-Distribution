@@ -11,7 +11,7 @@ describe.skipIf(!enabled)('live Supabase RLS (requires disposable migrated test 
  const ids:string[]=[];
  afterAll(async()=>{if(client){for(const id of ids)await client`delete from products where id=${id}`;await client.end();}});
  it('has all test credentials',()=>{expect(url).toBeTruthy();expect(key).toBeTruthy();expect(connection).toBeTruthy();});
- const privateTables=['orders','order_items','payments','rental_bookings','photo_bookings','wholesale_applications','outbox','audit_log','webhook_events','admin_users','rate_limits'];
+ const privateTables=['orders','order_items','payments','rental_bookings','photo_bookings','wholesale_applications','outbox','audit_log','webhook_events','admin_users','rate_limits','customer_profiles','order_access','commerce_settings'];
  it.each(privateTables)('anon cannot read or write %s',async table=>{
   if(!url||!key||!client)throw new Error('Missing live RLS test configuration.');
   const headers={apikey:key,Authorization:`Bearer ${key}`,'Content-Type':'application/json'};
