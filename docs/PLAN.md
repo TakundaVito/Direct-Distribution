@@ -6,4 +6,6 @@ M1: Drizzle schema, versioned SQL with RLS and an exclusion constraint, unpublis
 
 M2: Responsive catalog, product and rental details, photography, metadata, structured data, sitemap, robots and explicit legacy redirects. Stop before checkout or admin implementation.
 
-Risks: the live storefront could not be retrieved. Kit prices are reference values, not approved business facts. Tax registration, tax rules, shipping, damage deposits, rental rate units, imagery rights and policies need client approval. Supabase credentials are absent; database verification cannot be claimed. Render deployment requires the user's account and environment configuration.
+Scope update: the user explicitly requested rentals and bookings. After M2, add date checks, optional-detail rental/photography request forms, pending request storage, transactional outbox, idempotency and rate limiting. Payment and admin workflows remain future milestones.
+
+Sources: the public Shopify feed was subsequently retrieved; 15 current products/rentals and their first images were captured. Reference prices still require client approval. Tax registration, tax rules, shipping, damage deposits, rental rate units, imagery rights and policies need client approval. Supabase credentials are absent; database verification cannot be claimed. Render deployment requires the user's account and environment configuration.

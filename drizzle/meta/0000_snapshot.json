@@ -690,8 +690,8 @@
       "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
-        "products_slug_unique": {
-          "name": "products_slug_unique",
+        "photo_packages_slug_unique": {
+          "name": "photo_packages_slug_unique",
           "nullsNotDistinct": false,
           "columns": [
             "slug"
@@ -1169,8 +1169,8 @@
       "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
-        "products_slug_unique": {
-          "name": "products_slug_unique",
+        "rental_items_slug_unique": {
+          "name": "rental_items_slug_unique",
           "nullsNotDistinct": false,
           "columns": [
             "slug"

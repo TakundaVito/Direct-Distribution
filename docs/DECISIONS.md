@@ -11,4 +11,4 @@
 - No content-security-policy is loosened to fit an incomplete integration. Request-nonce CSP and actual PayPal integration verification belong to M7; baseline security headers are enabled now.
 - Admin auth helper is server-only. Admin routes and session refresh enforcement will be implemented together in M6; the current helper alone is not authorization.
 - Database migration and RLS tests require a disposable Supabase project. Tests explicitly skip when its credentials are missing; a skip is not evidence of passing RLS.
-- No external Render/Supabase resources are provisioned in this task. Production requires reviewed migrations and environment groups. Node 22 is the deployment target; the local host currently provides Node 26.
+- No external Render/Supabase resources are provisioned in this task. Production requires reviewed migrations and environment groups. Node 22 is the deployment target; the local host provides Node 26, and the final test suite and production build were also verified with an isolated Node 22 runtime.

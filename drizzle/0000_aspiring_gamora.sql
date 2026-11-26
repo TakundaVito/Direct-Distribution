@@ -107,7 +107,7 @@ CREATE TABLE "photo_packages" (
 	"published" boolean DEFAULT false NOT NULL,
 	"price_cents" integer,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
-	CONSTRAINT "products_slug_unique" UNIQUE("slug"),
+	CONSTRAINT "photo_packages_slug_unique" UNIQUE("slug"),
 	CONSTRAINT "photo_price_nonnegative" CHECK ("photo_packages"."price_cents" is null or "photo_packages"."price_cents" >= 0)
 );
 --> statement-breakpoint
@@ -185,7 +185,7 @@ CREATE TABLE "rental_items" (
 	"image_alt" text NOT NULL,
 	"category" text NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
-	CONSTRAINT "products_slug_unique" UNIQUE("slug"),
+	CONSTRAINT "rental_items_slug_unique" UNIQUE("slug"),
 	CONSTRAINT "rental_amounts_nonnegative" CHECK ("rental_items"."price_cents" >= 0 and ("rental_items"."deposit_cents" is null or "rental_items"."deposit_cents" >= 0)),
 	CONSTRAINT "rental_buffer_nonnegative" CHECK ("rental_items"."buffer_days" >= 0)
 );
