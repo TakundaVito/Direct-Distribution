@@ -1,0 +1,1 @@
+export type CatalogItem={id:string;slug:string;name:string;description:string;priceCents:number;kind:'product'|'rental';category:string;image:string;imageAlt:string;depositCents:number|null;rateUnit:string|null;bufferDays:number;preview:boolean};
