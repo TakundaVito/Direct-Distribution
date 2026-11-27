@@ -2,7 +2,11 @@
 
 ## Status on 27 November 2026
 
-Source is committed locally, with no remote repository configured. Supabase is now connected. Its discovered project belongs to a different application and has not been modified. A new Direct Distribution project requires the user to select its organization. Render tools are installed but authorization is incomplete (the workspace lookup returned USER_NOT_LOGGED_IN). No hosting service, public URL, Supabase project, real administrator or payment account has been provisioned by this publishing task.
+The app source has been pushed to https://github.com/TakundaVito/Direct-Distribution on branch `main`. Render and Supabase connections have been verified with read-only account discovery. No hosting service or new Supabase project has been created yet.
+
+Render lists “My Workspace”; the provider requires the user to explicitly choose it before provisioning. Supabase lists the “Vitaw Technologies” organization and one project belonging to a different application. That existing project has not been modified. The user has been asked to select the organization for a new Direct Distribution project.
+
+PayPal remains in sandbox. No live financial transactions, DNS changes or paid resources have been initiated.
 
 ## Online review deployment
 
@@ -20,4 +24,4 @@ Follow [commerce setup](COMMERCE_SETUP.md) to apply migrations, confirm stock/pr
 
 The app uses Node/Postgres server features. The available Sites hosting runtime is different, so this task preserves the agreed Render/Supabase stack instead of rewriting the app for another host merely to obtain a URL.
 
-The Render deployment skill requires a pushed GitHub/GitLab/Bitbucket source repository before provisioning a Git-backed service. The local repository still has no remote. Organization and repository details have been requested from the user; no project, hosting service or paid resource was created.
+The Git source prerequisite is satisfied. Deployment is awaiting the explicit Render workspace and Supabase organization choices required by the connected providers.
