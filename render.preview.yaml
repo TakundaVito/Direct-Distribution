@@ -1,0 +1,22 @@
+# Online review only. Do not use this blueprint to accept real orders or payments.
+# Select render.preview.yaml as the Blueprint path when creating the preview service.
+services:
+  - type: web
+    name: direct-distribution-preview
+    runtime: node
+    plan: free
+    numInstances: 1
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: CATALOG_MODE
+        value: preview
+      - key: BOOKING_REQUESTS_ENABLED
+        value: "false"
+      - key: PAYPAL_ENV
+        value: sandbox
+      - key: DEMO_MODE
+        value: "false"

@@ -6,15 +6,13 @@
 - `.gitignore`
 - `.nvmrc`
 - `AGENTS.md`
-- `README.md`
-- `Start-SupplyNest.cmd`
 - `docs/COMMERCE_SETUP.md`
 - `docs/DECISIONS.md`
 - `docs/FILES.md`
 - `docs/PLAN.md`
+- `docs/PUBLISHING.md`
 - `docs/SOURCES.md`
 - `docs/VALIDATION.md`
-- `drizzle.config.ts`
 - `drizzle/0000_aspiring_gamora.sql`
 - `drizzle/0001_security.sql`
 - `drizzle/0002_commerce_accounts.sql`
@@ -24,6 +22,7 @@
 - `drizzle/meta/0002_snapshot.json`
 - `drizzle/meta/0003_snapshot.json`
 - `drizzle/meta/_journal.json`
+- `drizzle.config.ts`
 - `e2e/catalog.spec.ts`
 - `eslint.config.mjs`
 - `jobs/expire-checkouts.ts`
@@ -48,6 +47,8 @@
 - `public/catalog/umbrella-rentals.jpg`
 - `public/catalog/white-foldable-banquet-table-6-foot.jpg`
 - `public/logo.jpg`
+- `README.md`
+- `render.preview.yaml`
 - `render.yaml`
 - `scripts/bootstrap-admin.ts`
 - `scripts/migrate.ts`
@@ -134,6 +135,7 @@
 - `src/lib/supabase/service.ts`
 - `src/lib/supabase/session.ts`
 - `src/proxy.ts`
+- `Start-SupplyNest.cmd`
 - `tests/auth.test.ts`
 - `tests/bookings.test.ts`
 - `tests/checkout-postgres.test.ts`

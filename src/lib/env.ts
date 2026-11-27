@@ -11,5 +11,10 @@ const schema = z.object({
   if(v.NODE_ENV==='production'&&v.PAYPAL_ENV==='live'&&v.DEMO_MODE==='true') c.addIssue({code:'custom',message:'Demo payments cannot run in production with live PayPal.'});
   if(v.CATALOG_MODE==='database'&&!v.DATABASE_URL) c.addIssue({code:'custom',message:'DATABASE_URL is required in database mode.'});
 });
-export function parseEnv(input:Record<string,string|undefined>) {return schema.parse(Object.fromEntries(Object.entries(input).filter(([,v])=>v!=='')));}
+export function parseEnv(input:Record<string,string|undefined>) {
+  const values=Object.fromEntries(Object.entries(input).filter(([,v])=>v!==''));
+  // Render supplies the actual HTTPS origin after provisioning. An explicit custom domain wins.
+  if(!values.NEXT_PUBLIC_SITE_URL&&values.RENDER_EXTERNAL_URL)values.NEXT_PUBLIC_SITE_URL=values.RENDER_EXTERNAL_URL;
+  return schema.parse(values);
+}
 export function env(){return parseEnv(process.env);}

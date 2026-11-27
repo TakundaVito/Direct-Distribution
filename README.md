@@ -51,3 +51,7 @@ TODO(client): configure service credentials, initial owner, shipping/tax rules, 
 TODO(dev): email outbox dispatch, automatic uncertain-payment reconciliation, live refund/reversal event handling, expanded end-to-end/provider integration checks, Lighthouse budgets and the final launch runbook. These are not presented as completed production features. Keep PayPal in sandbox while they remain outstanding.
 
 See [decisions](docs/DECISIONS.md), [source attribution](docs/SOURCES.md), [full file list](docs/FILES.md), and the [setup guide](docs/COMMERCE_SETUP.md). Source is in `src/`, migrations in `drizzle/`, tests in `tests/`, and background scripts in `jobs/`. `render.yaml` defines deployment; no deployment has been performed.
+
+## Publish online
+
+See [publishing status and deployment options](docs/PUBLISHING.md). `render.preview.yaml` is a free online-review configuration that keeps real orders and payments disabled; `render.yaml` is the business deployment that requires Supabase and reviewed hosting costs. The app uses Render’s assigned URL automatically unless a custom site URL is explicitly set. A hosting connection and remote source repository are still required; no public deployment has been made.
